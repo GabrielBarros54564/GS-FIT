@@ -93,6 +93,51 @@ def listar_treinos(codigo_usuario):
         cur.close()
         conn.close()
 
+def listar_alunos_sem_ficha(codigo_usuario):
+    print("\n--- ALUNOS SEM FICHA ---")
+    conn = abrir_conexao()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT a.codigo_aluno, a.nome
+                FROM aluno a
+                LEFT JOIN treino t ON t.codigo_aluno = a.codigo_aluno
+                                  AND t.codigo_usuario = a.codigo_usuario
+                WHERE a.codigo_usuario = %s AND t.codigo_treino IS NULL
+                ORDER BY a.nome, a.codigo_aluno
+            """, (codigo_usuario,))
+            alunos = cur.fetchall()
+        if not alunos:
+            print("Nenhum aluno sem ficha nesta conta.")
+        for codigo, nome in alunos:
+            print(f"Código: {codigo} | Aluno: {nome}")
+    finally:
+        conn.close()
+
+
+def contar_treinos_por_instrutor(codigo_usuario):
+    print("\n--- TREINOS POR INSTRUTOR ---")
+    conn = abrir_conexao()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT i.codigo_instrutor, i.nome, COUNT(t.codigo_treino) AS total
+                FROM instrutor i
+                LEFT JOIN treino t ON t.codigo_instrutor = i.codigo_instrutor
+                                  AND t.codigo_usuario = i.codigo_usuario
+                WHERE i.codigo_usuario = %s
+                GROUP BY i.codigo_instrutor, i.nome
+                ORDER BY total DESC, i.nome, i.codigo_instrutor
+            """, (codigo_usuario,))
+            instrutores = cur.fetchall()
+        if not instrutores:
+            print("Nenhum instrutor cadastrado nesta conta.")
+        for codigo, nome, total in instrutores:
+            print(f"Código: {codigo} | Instrutor: {nome} | Treinos: {total}")
+    finally:
+        conn.close()
+
+
 def menu_treinos(codigo_usuario):
     while True:
         print("\n=== MENU DE TREINOS ===")
@@ -100,6 +145,8 @@ def menu_treinos(codigo_usuario):
         print("2 - Listar")
         print("3 - Editar")
         print("4 - Excluir")
+        print("5 - Alunos sem ficha")
+        print("6 - Treinos por instrutor")
         print("0 - Voltar")
 
         opcao = input("Escolha uma opção: ").strip()
@@ -112,6 +159,10 @@ def menu_treinos(codigo_usuario):
             editar_treino(codigo_usuario)
         elif opcao == "4":
             excluir_treino(codigo_usuario)
+        elif opcao == "5":
+            listar_alunos_sem_ficha(codigo_usuario)
+        elif opcao == "6":
+            contar_treinos_por_instrutor(codigo_usuario)
         elif opcao == "0":
             break
         else:
