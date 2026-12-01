@@ -8,7 +8,7 @@ load_dotenv()
 
 
 def abrir_conexao():
-    return psycopg2.connect(
-        os.environ["DATABASE_URL"],
-        connect_timeout=5,
-    )
+    url = os.getenv("DATABASE_URL")
+    if not url or not url.strip():
+        raise psycopg2.OperationalError("DATABASE_URL não configurada.")
+    return psycopg2.connect(url, connect_timeout=5)

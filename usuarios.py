@@ -5,6 +5,7 @@ import bcrypt
 from psycopg2.errors import UniqueViolation
 
 from conexao import abrir_conexao
+from validacoes import validar_email
 
 def cadastrar_usuario():
     nome = input("Nome: ").strip()
@@ -16,14 +17,14 @@ def cadastrar_usuario():
         print("Nome inválido. Deve ter entre 1 e 100 caracteres.")
         return
 
-    if not email or "@" not in email or len(email) > 254:
+    if not validar_email(email):
         print("Email inválido. Deve ser um email válido com até 254 caracteres.")
         return
 
     senha_bytes = senha.encode("utf-8")
 
-    if not 1 <= len(senha_bytes) <= 72:
-        print("A senha deve ter entre 1 e 72 bytes.")
+    if len(senha) < 12 or len(senha_bytes) > 72:
+        print("A senha deve ter pelo menos 12 caracteres e no máximo 72 bytes.")
         return
 
     if senha != confirmacao_senha:

@@ -1,4 +1,4 @@
-from psycopg2 import OperationalError
+from psycopg2 import Error, OperationalError
 
 from alunos import menu_alunos
 from instrutores import menu_instrutores
@@ -67,6 +67,8 @@ def main():
                 print("Opção inválida. Digite um número de 0 a 2.")
         except OperationalError:
             print("Falha ao acessar o banco. Confira a conexão e tente novamente.")
+        except Error:
+            print("Não foi possível concluir a operação no banco. Confira os dados e tente novamente.")
 
 
 if __name__ == "__main__":

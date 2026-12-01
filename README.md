@@ -41,3 +41,15 @@ Se estiver preparando um banco vazio, execute primeiro [01_esquema.sql](SQL/01_e
 ```bash
 python main.py
 ```
+
+## Correções e testes da AV3
+
+As novas contas exigem senha com pelo menos 12 caracteres e no máximo 72 bytes. Contas antigas continuam podendo entrar com suas senhas atuais. Telefones devem conter DDD e número brasileiro; datas de nascimento futuras são recusadas. As exclusões exigem confirmação. O CPF e CREF permanecem únicos globalmente, conforme a modelagem original.
+
+Em banco já configurado, não repita os scripts 01 e 02. O script 02 pressupõe que as tabelas originais estejam vazias; em bancos antigos com registros sem conta, é necessário definir a propriedade de cada registro antes de migrar. Execute apenas [03_indices.sql](SQL/03_indices.sql) para instalar os índices adicionais. Use uma branch de testes primeiro.
+
+Para verificar a conexão sem listar dados de alunos: `python testar_conexao.py`.
+
+Para executar os testes unitários (sem acessar o Neon): `python -m unittest discover -s tests -v`.
+
+O isolamento é feito pelos filtros da aplicação e pelas chaves estrangeiras compostas. Não distribua a URL do banco a usuários finais; ela permite acesso direto ao PostgreSQL.

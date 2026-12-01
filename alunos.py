@@ -4,6 +4,7 @@ from datetime import date
 from psycopg2.errors import ForeignKeyViolation, UniqueViolation
 
 from conexao import abrir_conexao
+from validacoes import inteiro_positivo, validar_telefone
 
 
 def validar_cpf(cpf):
@@ -32,7 +33,7 @@ def ler_dados_aluno():
     nome = input("Nome: ").strip()
     cpf = input("CPF (com 11 digitos): ").strip()
     telefone = input("Telefone (com DDD): ").strip()
-    nacimento_str = input("Data de nascimento (AAAA-MM-DD): ").strip()
+    nascimento_str = input("Data de nascimento (AAAA-MM-DD): ").strip()
     endereco = input("Endereço: ").strip()
 
     if not nome or len(nome) > 100:
@@ -43,8 +44,8 @@ def ler_dados_aluno():
         print("CPF inválido. Confira os 11 dígitos e digite sem pontos ou traço.")
         return None
 
-    if not telefone or len(telefone) > 20:
-        print("Telefone inválido. Deve ter entre 1 e 20 caracteres.")
+    if not validar_telefone(telefone):
+        print("Telefone inválido. Informe DDD e número.")
         return None
 
     if not endereco or len(endereco) > 200:
@@ -52,9 +53,13 @@ def ler_dados_aluno():
         return None
 
     try:
-        data_nascimento = date.fromisoformat(nacimento_str)
+        data_nascimento = date.fromisoformat(nascimento_str)
     except ValueError:
         print("Data de nascimento inválida. Use o formato AAAA-MM-DD.")
+        return None
+
+    if data_nascimento > date.today():
+        print("A data de nascimento não pode ser futura.")
         return None
 
     return nome, cpf, telefone, data_nascimento, endereco
@@ -62,7 +67,7 @@ def ler_dados_aluno():
 def ler_codigo_aluno():
     try:
         codigo_aluno = int(input("Código do aluno: "))
-        if codigo_aluno > 0:
+        if inteiro_positivo(codigo_aluno):
             return codigo_aluno
     except ValueError:
         pass
@@ -142,7 +147,7 @@ def editar_aluno(codigo_usuario):
         print("Erro: O CPF já está cadastrado.")
         return  
 
-    print("aluno atualizado com sucesso!" if alterados else "Aluno não encontrado ou sem permissão para editar.")
+    print("Aluno atualizado com sucesso!" if alterados else "Aluno não encontrado ou sem permissão para editar.")
 
 def excluir_aluno(codigo_usuario):
     codigo_aluno = ler_codigo_aluno()

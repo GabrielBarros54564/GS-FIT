@@ -2,6 +2,7 @@ import psycopg2
 
 from alunos import validar_cpf
 from conexao import abrir_conexao
+from validacoes import inteiro_positivo, validar_telefone
 
 def menu_instrutores(codigo_usuario):
     while True:
@@ -31,6 +32,9 @@ def dados_validos(nome, cref, cpf, telefone, especialidade, endereco):
     campos = [(nome, 100), (cref, 20), (telefone, 20), (especialidade, 80), (endereco, 200)]
     if any(not valor or len(valor) > limite for valor, limite in campos):
         print("Preencha todos os campos respeitando os limites de tamanho.")
+        return False
+    if not validar_telefone(telefone):
+        print("Telefone inválido. Informe DDD e número.")
         return False
     if not validar_cpf(cpf):
         print("CPF inválido. Digite os 11 números, sem pontuação.")
@@ -107,6 +111,9 @@ def editar_instrutor(codigo_usuario):
         print("Código inválido. Digite apenas números.")
         return
 
+    if not inteiro_positivo(codigo_instrutor):
+        print("Código inválido. Informe um inteiro positivo válido.")
+        return
     conn = abrir_conexao()
     cur = conn.cursor()
     try:
@@ -158,6 +165,9 @@ def excluir_instrutor(codigo_usuario):
     except ValueError:
        print("Código inválido. Digite apenas números.")
        return
+    if not inteiro_positivo(codigo_instrutor):
+        print("Código inválido. Informe um inteiro positivo válido.")
+        return
     conn = abrir_conexao()
     cur = conn.cursor()
     try:
@@ -187,6 +197,11 @@ def excluir_instrutor(codigo_usuario):
                 f"depois que os {total_treinos} treino(s) vinculado(s) forem removidos ou "
                 f"transferidos para outro instrutor."
             )
+            return
+
+        resposta = input(f"Confirma excluir o instrutor {codigo_instrutor}? (s/n): ").strip().lower()
+        if resposta != "s":
+            print("Exclusão cancelada.")
             return
 
         sql_delete = """

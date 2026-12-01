@@ -1,6 +1,7 @@
 import psycopg2
 
 from conexao import abrir_conexao
+from validacoes import inteiro_positivo
 
 
 def cadastrar_treino(codigo_usuario):
@@ -20,8 +21,8 @@ def cadastrar_treino(codigo_usuario):
         print("Informe a descrição e um objetivo de até 50 caracteres.")
         return
 
-    if duracao <= 0:
-        print("A duração deve ser maior que zero.")
+    if not inteiro_positivo(duracao) or not inteiro_positivo(codigo_aluno) or not inteiro_positivo(codigo_instrutor):
+        print("Duração e códigos devem ser inteiros positivos válidos.")
         return
 
     conn = abrir_conexao()
@@ -124,6 +125,9 @@ def editar_treino(codigo_usuario):
         print("Código inválido. Digite apenas números.")
         return
 
+    if not inteiro_positivo(codigo_treino):
+        print("Código inválido. Informe um inteiro positivo válido.")
+        return
     conn = abrir_conexao()
     cur = conn.cursor()
     try:
@@ -157,8 +161,8 @@ def editar_treino(codigo_usuario):
         else:
             nova_duracao = treino[3]
 
-        if nova_duracao <= 0:
-            print("A duração deve ser maior que zero.")
+        if not inteiro_positivo(nova_duracao):
+            print("A duração deve ser um inteiro positivo válido.")
             return
 
         aluno_str = input(f"Novo código do aluno [{treino[4]}]: ").strip()
@@ -180,6 +184,10 @@ def editar_treino(codigo_usuario):
                 return
         else:
             novo_instrutor = treino[5]
+
+        if not inteiro_positivo(novo_aluno) or not inteiro_positivo(novo_instrutor):
+            print("Os códigos devem ser inteiros positivos válidos.")
+            return
 
         cur.execute(
             "SELECT codigo_aluno FROM aluno WHERE codigo_aluno = %s AND codigo_usuario = %s",
@@ -224,6 +232,9 @@ def excluir_treino(codigo_usuario):
         print("Código inválido. Digite apenas números.")
         return
 
+    if not inteiro_positivo(codigo_treino):
+        print("Código inválido. Informe um inteiro positivo válido.")
+        return
     conn = abrir_conexao()
     cur = conn.cursor()
     try:
@@ -235,6 +246,11 @@ def excluir_treino(codigo_usuario):
         cur.execute(sql_busca, (codigo_treino, codigo_usuario))
         if not cur.fetchone():
             print("Treino não encontrado nesta conta.")
+            return
+
+        resposta = input(f"Confirma excluir o treino {codigo_treino}? (s/n): ").strip().lower()
+        if resposta != "s":
+            print("Exclusão cancelada.")
             return
 
         sql_delete = """
